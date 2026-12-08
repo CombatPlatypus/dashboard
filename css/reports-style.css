@@ -499,7 +499,7 @@
             column-gap: 10px;
             margin: 15px 0;
         }
-        .receipt-linehaul-controls .flex-box-between input:first-of-type{
+        .receipt-linehaul-controls .flex-box-between input {
             flex: 1 1 0;
         }
         .receipt-linehaul-controls div > div:last-of-type {
@@ -542,6 +542,18 @@
         #receipt-controls .erro-checkbox :has(input:disabled) {
             opacity: 0.55;
             cursor: not-allowed;
+        }
+        #receiptMistakes {
+            width: 400px;
+            padding: 0;
+        }
+        #receiptMistakes .padding > div:first-of-type {
+            border-bottom: 2px solid var(--color-border);
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+        }
+        #receiptMistakes .padding > div:first-of-type > textarea {
+            min-height: 300px;
         }
 
     /* EXPEDIÇÃO */

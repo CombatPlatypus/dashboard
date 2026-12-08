@@ -609,14 +609,14 @@
         /* BOTÕES */
 
             .button-support {
-                height: 55px;
+                height: 50px;
                 overflow: hidden;
             }
             .button-support .button{
                 width: 100%;
             }
             .button {
-                min-height: 40px;
+                min-height: 50px;
                 font-size: 14px;
                 padding: 10px 15px;
                 border-radius: 5px;
@@ -1305,14 +1305,6 @@
         width: 80px;
         height: 80px;
         margin-right: 15px;
-    }
-    #dashboardSpreadsheetPresetLogo {
-        cursor: pointer;
-        user-select: none;
-    }
-    #dashboardSpreadsheetPresetLogo:focus-visible {
-        outline: 2px solid var(--color-border);
-        outline-offset: 3px;
     }
     .main-menu > .flex-box-between > div h3,
     .main-menu > .flex-box-between > div p {

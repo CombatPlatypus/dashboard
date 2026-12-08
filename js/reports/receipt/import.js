@@ -82,6 +82,17 @@ function normalizeReceiptTracking(
         .toUpperCase();
 }
 
+function parseReceiptErrorTrackings(text) {
+    const trackings = new Set();
+
+    for (const line of text.split(/\r\n?|\n/)) {
+        const tracking = normalizeReceiptTracking(line);
+        if (tracking) trackings.add(tracking);
+    }
+
+    return trackings;
+}
+
 function normalizeReceiptOperatorKey(
     value,
 ) {
@@ -211,6 +222,7 @@ function findReceiptSource(
 function createReceiptOperators(
     rows,
     headerRowIndex,
+    errorTrackings,
 ) {
     const operatorsByName =
         new Map();
@@ -219,6 +231,7 @@ function createReceiptOperators(
         new Set();
 
     let duplicateTrackings = 0;
+    let matchedErrors = 0;
 
     for (
         let rowIndex =
@@ -288,6 +301,7 @@ function createReceiptOperators(
                 {
                     receiver,
                     packagesReceived: 0,
+                    errorQuantity: errorTrackings ? 0 : undefined,
                 },
             );
         }
@@ -298,6 +312,11 @@ function createReceiptOperators(
             );
 
         operator.packagesReceived++;
+
+        if (errorTrackings?.has(tracking)) {
+            operator.errorQuantity++;
+            matchedErrors++;
+        }
     }
 
     if (
@@ -318,6 +337,7 @@ function createReceiptOperators(
             importedTrackings.size,
 
         duplicateTrackings,
+        matchedErrors,
     };
 }
 
@@ -325,6 +345,7 @@ function createReceiptOperators(
 
 async function readReceiptFile(
     file,
+    errorTrackings,
 ) {
     const extension =
         file.name
@@ -391,6 +412,7 @@ async function readReceiptFile(
         ...createReceiptOperators(
             source.rows,
             source.headerRowIndex,
+            errorTrackings,
         ),
 
         sheetName:
@@ -403,29 +425,11 @@ async function readReceiptFile(
 async function importReceiptFile(
     file,
     importButton,
+    errorTrackings,
 ) {
-    const originalTitle =
-        importButton.dataset
-            .receiptLinehaulImportDefaultTitle ||
-        importButton.title;
-
-    const originalAriaLabel =
-        importButton.dataset
-            .receiptLinehaulImportDefaultAriaLabel ||
-        importButton.getAttribute(
-            "aria-label",
-        );
 
     importButton.disabled =
         true;
-
-    importButton.title =
-        "Importando arquivo de recebimento...";
-
-    importButton.setAttribute(
-        "aria-label",
-        "Importando arquivo de recebimento",
-    );
 
     importButton.setAttribute(
         "aria-busy",
@@ -436,19 +440,28 @@ async function importReceiptFile(
         const result =
             await readReceiptFile(
                 file,
+                errorTrackings,
             );
 
         replaceReceiptOperators(
             result.operators,
         );
 
-        setReportNotification({
-            reportId: "receipt",
-            type: "success",
-            message:
-                `${result.importedPackages} pacotes únicos e ` +
-                `${result.operators.length} recebedores importados.`,
-        });
+        let message = `${result.importedPackages} pacotes únicos e ${result.operators.length} recebedores importados.`;
+        let type = "success";
+
+        if (errorTrackings) {
+            const { matchedErrors } = result;
+            const unmatchedErrors = errorTrackings.size - matchedErrors;
+            message += ` ${matchedErrors} ${matchedErrors === 1 ? "erro identificado" : "erros identificados"}.`;
+
+            if (unmatchedErrors > 0) {
+                type = "warning";
+                message += ` ${unmatchedErrors} ${unmatchedErrors === 1 ? "BR sem correspondência" : "BRs sem correspondência"}.`;
+            }
+        }
+
+        setReportNotification({ reportId: "receipt", type, message });
 
         if (
             result.duplicateTrackings >
@@ -458,6 +471,8 @@ async function importReceiptFile(
                 `${result.duplicateTrackings} rastreios duplicados foram ignorados.`,
             );
         }
+
+        return true;
     } catch (error) {
         console.error(
             "Não foi possível importar o recebimento:",
@@ -472,16 +487,9 @@ async function importReceiptFile(
                     ? error.message
                     : "Não foi possível importar o arquivo de recebimento.",
         });
-    } finally {
-        importButton.title =
-            originalTitle;
 
-        if (originalAriaLabel) {
-            importButton.setAttribute(
-                "aria-label",
-                originalAriaLabel,
-            );
-        }
+        return false;
+    } finally {
 
         importButton.removeAttribute(
             "aria-busy",
@@ -519,6 +527,10 @@ function initializeReceiptImport(
             "#receiptFileInput",
         );
 
+    const modal = document.getElementById("receiptMistakes");
+    const errorInput = modal?.querySelector("#receiptMistakesTrackings");
+    const continueButton = modal?.querySelector("#receiptMistakesContinue");
+
     if (
         !(
             importButton instanceof
@@ -527,7 +539,7 @@ function initializeReceiptImport(
         !(
             fileInput instanceof
             HTMLInputElement
-        )
+        ) || !errorInput || !continueButton
     ) {
         return false;
     }
@@ -543,6 +555,12 @@ function initializeReceiptImport(
     fileInput.dataset
         .receiptImportInitialized =
             "true";
+
+    const modalQuery = window.jQuery(modal);
+    let pendingErrorTrackings = null;
+
+    modalQuery.on("open.zf.reveal", () => errorInput.focus());
+    modalQuery.on("closed.zf.reveal", () => importButton.focus());
 
     importButton.addEventListener(
         "click",
@@ -561,25 +579,41 @@ function initializeReceiptImport(
                 return;
             }
 
-            fileInput.click();
+            pendingErrorTrackings = null;
+            modalQuery.foundation("open");
         },
     );
+
+    continueButton.addEventListener("click", () => {
+        pendingErrorTrackings = parseReceiptErrorTrackings(errorInput.value);
+        modalQuery.foundation("close");
+        fileInput.click();
+    });
+
+    fileInput.addEventListener("cancel", () => {
+        pendingErrorTrackings = null;
+    });
 
     fileInput.addEventListener(
         "change",
         async function () {
             const file =
                 fileInput.files?.[0];
+            const errorTrackings = pendingErrorTrackings;
+            pendingErrorTrackings = null;
 
             if (!file) {
                 return;
             }
 
             try {
-                await importReceiptFile(
+                const imported = await importReceiptFile(
                     file,
                     importButton,
+                    errorTrackings,
                 );
+
+                if (imported && errorTrackings) errorInput.value = "";
             } finally {
                 fileInput.value =
                     "";

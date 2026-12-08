@@ -168,9 +168,9 @@ function getReceiptLinehaulControlInputs(
                 '[data-receipt-linehaul-field="code"]',
             ),
 
-        driver:
+        vehiclePlate:
             row.querySelector(
-                '[data-receipt-linehaul-field="driver"]',
+                '[data-receipt-linehaul-field="vehiclePlate"]',
             ),
 
         origin:
@@ -265,17 +265,13 @@ function createReceiptLinehaulControl(
         );
 
     setReceiptLinehaulInputValue(
-        inputs.driver,
-        linehaul.driver,
+        inputs.vehiclePlate,
+        linehaul.vehiclePlate,
     );
 
-    inputs.driver.disabled = false;
-    inputs.driver.readOnly =
+    inputs.vehiclePlate.disabled = false;
+    inputs.vehiclePlate.readOnly =
         !manualEntryEnabled;
-    inputs.driver.setAttribute(
-        "aria-label",
-        `Motorista do LH ${position}`,
-    );
 
     setReceiptLinehaulInputValue(
         inputs.code,
@@ -285,12 +281,6 @@ function createReceiptLinehaulControl(
     inputs.code.disabled = false;
     inputs.code.readOnly =
         !manualEntryEnabled;
-    inputs.code.title =
-        linehaul.code;
-    inputs.code.setAttribute(
-        "aria-label",
-        `Código do LH ${position}`,
-    );
 
     setReceiptLinehaulInputValue(
         inputs.origin,
@@ -300,10 +290,6 @@ function createReceiptLinehaulControl(
     inputs.origin.disabled = false;
     inputs.origin.readOnly =
         !manualEntryEnabled;
-    inputs.origin.setAttribute(
-        "aria-label",
-        `Origem do LH ${position}`,
-    );
 
     setReceiptLinehaulInputValue(
         inputs.loadedOrders,
@@ -315,10 +301,6 @@ function createReceiptLinehaulControl(
 
     inputs.loadedOrders.readOnly =
         !manualEntryEnabled;
-    inputs.loadedOrders.setAttribute(
-        "aria-label",
-        `Quantidade do LH ${position}`,
-    );
 
     const selectionId =
         `receiptLinehaulSelection${linehaul.id}`;
@@ -331,11 +313,6 @@ function createReceiptLinehaulControl(
 
     inputs.selection.disabled =
         false;
-
-    inputs.selection.setAttribute(
-        "aria-label",
-        `Adicionar ${linehaul.code} à prévia de descarregamentos`,
-    );
 
     inputs.selectionLabel.htmlFor =
         selectionId;
@@ -365,33 +342,17 @@ function createEmptyReceiptLinehaulControl(
             position,
         );
 
-    inputs.driver.value = "";
-    inputs.driver.disabled = true;
-    inputs.driver.setAttribute(
-        "aria-label",
-        `Motorista do LH ${position}`,
-    );
+    inputs.vehiclePlate.value = "";
+    inputs.vehiclePlate.disabled = true;
 
     inputs.code.value = "";
     inputs.code.disabled = true;
-    inputs.code.setAttribute(
-        "aria-label",
-        `Código do LH ${position}`,
-    );
 
     inputs.origin.value = "";
     inputs.origin.disabled = true;
-    inputs.origin.setAttribute(
-        "aria-label",
-        `Origem do LH ${position}`,
-    );
 
     inputs.loadedOrders.value = "";
     inputs.loadedOrders.disabled = true;
-    inputs.loadedOrders.setAttribute(
-        "aria-label",
-        `Quantidade do LH ${position}`,
-    );
 
     const selectionId =
         `receiptLinehaulEmpty${position}`;
@@ -401,11 +362,6 @@ function createEmptyReceiptLinehaulControl(
 
     inputs.selection.checked = false;
     inputs.selection.disabled = true;
-
-    inputs.selection.setAttribute(
-        "aria-label",
-        `LH ${position} indisponível`,
-    );
 
     inputs.selectionLabel.htmlFor =
         selectionId;
@@ -453,8 +409,8 @@ function synchronizeReceiptLinehaulControls(
                 );
 
             setReceiptLinehaulInputValue(
-                inputs.driver,
-                linehaul.driver,
+                inputs.vehiclePlate,
+                linehaul.vehiclePlate,
             );
 
             setReceiptLinehaulInputValue(
@@ -475,7 +431,7 @@ function synchronizeReceiptLinehaulControls(
             inputs.code.readOnly =
                 !manualEntryEnabled;
 
-            inputs.driver.readOnly =
+            inputs.vehiclePlate.readOnly =
                 !manualEntryEnabled;
 
             inputs.origin.readOnly =
@@ -588,7 +544,7 @@ function createReceiptLinehaulPreviewRow(
         ),
 
         createReceiptLinehaulPreviewCell(
-            linehaul?.driver,
+            linehaul?.vehiclePlate,
         ),
 
         createReceiptLinehaulPreviewCell(
@@ -806,7 +762,7 @@ function updateReceiptLinehaulField(state, { linehaulId, field }) {
 
     const selectedLinehauls = summary?.selectedLinehauls ?? state.linehauls.filter(item => item.selected === true);
     const row = elements.previewBody.rows[selectedLinehauls.findIndex(item => item.id === linehaulId)];
-    const column = ["code", "driver", "origin", "loadedOrders"].indexOf(field);
+    const column = ["code", "vehiclePlate", "origin", "loadedOrders"].indexOf(field);
     const text = field === "loadedOrders" ? formatReceiptLinehaulQuantity(linehaul[field]) : linehaul[field];
     row.cells[column].textContent = text || "—";
 }
@@ -940,7 +896,7 @@ function handleAddReceiptLinehaul() {
             `[data-receipt-linehaul-id="${linehaul.id}"]`,
         )
         ?.querySelector(
-            '[data-receipt-linehaul-field="driver"]',
+            '[data-receipt-linehaul-field="code"]',
         )
         ?.focus();
 }
@@ -1029,7 +985,7 @@ function initializeReceiptLinehaulView(
             HTMLInputElement
         ) ||
         !(
-            templateInputs.driver instanceof
+            templateInputs.vehiclePlate instanceof
             HTMLInputElement
         ) ||
         !(
