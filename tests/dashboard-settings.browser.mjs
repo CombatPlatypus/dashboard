@@ -196,11 +196,14 @@ try {
     assert.equal(await page.locator("#settingsNotification").getAttribute("data-notification-type"), "success");
     assert.match(await page.locator("#settingsNotificationText").textContent(), /Configurações salvas em configurações-dashboard\.js/);
     assert.match(await page.locator("#settingsNotificationIcon").getAttribute("src"), /success-icon\.svg$/);
-    for (const [name, email, shift] of [
+    const analysts = [
+        ["Thamyris Dias", "thamyris.ribeiro@shopee.com", "PM2"],
+        ["Lucas Campos", "lucas.junqueira@shopee.com", "AM"],
         ["Caio Vinicius", "caio.vinicius@shopee.com", "AM"],
-        ["Fernando Ferrari", "fernando.ferrari@shopee.com", "PM2"],
-        ["Thamyris Dias", "thamyris.ribeiro@shopee.com", "PM1"],
-    ]) {
+    ];
+    assert.deepEqual(await page.locator('#settingsAnalystName option:enabled:not([value=""])').allTextContents(),
+        analysts.map(([name]) => name));
+    for (const [name, email, shift] of analysts) {
         await choose("settingsAnalystName", name);
         assert.equal(await page.locator("#settingsAnalystEmail").inputValue(), email);
         assert.equal(await page.locator("#settingsAnalystShift").inputValue(), shift);
@@ -551,7 +554,7 @@ try {
         menuName: item.querySelector("a").textContent,
         link: item.querySelector("button").dataset.url,
     })));
-    assert.equal(defaultSpreadsheets.length, 16);
+    assert.equal(defaultSpreadsheets.length, 13);
     assert.deepEqual(await spreadsheetMenu(), defaultSpreadsheetLinks);
     const settingsBeforeLogo = await sessionSettings(page);
     const logo = page.locator(".main-menu [data-dashboard-profile-icon]");
@@ -567,8 +570,10 @@ try {
     assert.deepEqual(await sessionSettings(page), settingsBeforeLogo);
     await page.goto(`${base}/settings.html`);
     await readySettings();
-    assert.equal(await page.locator("#settingsSpreadsheetName15").inputValue(), defaultSpreadsheetLinks[14].menuName);
-    assert.equal(await page.locator("#settingsSpreadsheetLink15").inputValue(), defaultSpreadsheetLinks[14].link);
+    assert.equal(await page.locator("#settingsSpreadsheetName13").inputValue(), defaultSpreadsheetLinks[12].menuName);
+    assert.equal(await page.locator("#settingsSpreadsheetLink13").inputValue(), defaultSpreadsheetLinks[12].link);
+    assert.equal(await page.locator("#settingsSpreadsheetName14").inputValue(), "");
+    assert.equal(await page.locator("#settingsSpreadsheetLink14").inputValue(), "");
     assert.equal(await page.locator("#settingsSpreadsheetName13").getAttribute("maxlength"), "60");
 
     // Falhas do armazenamento não impedem baixar o arquivo nem indicam sucesso da cópia na aba.

@@ -71,3 +71,21 @@ No Edge, a cópia com listas vazias, com 14 TOs e com 48 BRs confirmou os fundos
 O título em `C2:L3` passou a conter apenas **PLANEJAMENTO LM HUB SP 63**. A montagem da cópia deixou de usar a janela, a data e a hora. [Planejamento](../Painel%20Relatórios/README.md#planejamento) · [Cópia para planilha](../Painel%20Relatórios/copia-de-dados-para-planilha.md#planejamento)
 
 Os 316 testes Node passaram. O teste do botão confirmou o título no HTML e no texto tabulado nas janelas AM, PM1 e PM2. [Testes da cópia](../../tests/report-summary-copy.test.mjs)
+
+## 2026-12-30 · Lista padrão do painel Planilhas
+
+A lista padrão passou de 16 para 13 atalhos. O painel carrega os nomes, endereços e ordem de **Lista Padrão de Links**, de **Checklist de Tarefas** a **Base AppSheet**, tanto pelo JSON quanto pela lista incorporada. [Ajustes Pendentes.txt](../../notes/Ajustes%20Pendentes.txt) · [Contexto do painel Planilhas](../Painel%20Planilhas/README.md#lista-de-planilhas)
+
+A comparação com o arquivo de ajustes confirmou os 13 pares de nome e endereço nas duas fontes. No Edge, o teste conferiu os nomes do menu, os destinos dos botões e dos iframes e a primeira posição livre no editor. Os 315 testes Node passaram. [Teste da lista padrão](../../tests/spreadsheet-default-config.test.mjs) · [Teste no navegador](../../tests/dashboard-settings.browser.mjs)
+
+## 2026-12-30 · Link de Avarias e Perdas
+
+O terceiro atalho do painel Planilhas passou a usar o novo endereço de **Avarias e Perdas** no JSON e na lista incorporada. No dashboard local, o teste no Edge confirmou o destino da visualização integrada e da seta que abre outra guia nas duas formas de carregamento. Os 315 testes Node passaram. [Contexto do painel Planilhas](../Painel%20Planilhas/README.md#lista-de-planilhas) · [Teste da lista padrão](../../tests/spreadsheet-default-config.test.mjs)
+
+## 2026-12-30 · Painel Export SPX e analistas de Configurações
+
+O painel Filtragem passou a se chamar **Export SPX**. As finalidades Export Erros e Filtragem Livre por arquivo e por área de transferência foram removidas. O painel abre em **Base de Avarias (.CSV - Rastreio de Pedidos)** com a importação e o campo de BRs habilitados. A importação preserva a lista digitada e libera **Filtrar Linhas** ao carregar uma base válida. [Guia do painel](../Painel%20Filtragem/README.md) · [Índice](../README.md) · [Arquitetura](../arquitetura.md) · [Sessão da aba](../Menu%20Principal/salvamento-de-sessao.md)
+
+O seletor de analista passou a oferecer Thamyris Dias (PM2), Lucas Campos (AM) e Caio Vinicius (AM), com preenchimento automático do e-mail e do turno. [Página de Configurações](../Página%20de%20Configurações/README.md) · [Testes do Export SPX](../../tests/export-spx.test.mjs) · [Teste de Configurações no navegador](../../tests/dashboard-settings.browser.mjs)
+
+Os 308 testes Node passaram. No Edge, o dashboard servido pelo XAMPP preservou o BR digitado antes da importação e recuperou a prévia ao recarregar. O seletor preencheu os e-mails e turnos dos três analistas. O roteiro de Configurações também passou.
