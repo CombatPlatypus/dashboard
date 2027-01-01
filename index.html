@@ -53,9 +53,20 @@
 
                 <ul class="flex-box-start tabs" data-tabs id="change-panel">
 
-                    <!-- PAINEL PLANILHAS -->
+                    <!-- PAINEL Import SPX -->
 
                     <li class="tabs-title is-active">
+                        <a href="#filter">
+                            <div class="flex-box-center">
+                                <img src="images/geral-icons/filter-icon.svg">
+                                <h4>Import SPX</h4>
+                            </div>
+                        </a>
+                    </li> 
+
+                    <!-- PAINEL PLANILHAS -->
+
+                    <li class="tabs-title">
                         <a href="#spreadsheets">
                             <div class="flex-box-center">
                                 <img src="images/geral-icons/sheets-icon.svg">
@@ -82,17 +93,6 @@
                             <div class="flex-box-center">
                                 <img src="images/geral-icons/magnifier-icon.svg">
                                 <h4>Análises</h4>
-                            </div>
-                        </a>
-                    </li> 
-
-                    <!-- PAINEL EXPORT SPX -->
-
-                    <li class="tabs-title">
-                        <a href="#filter">
-                            <div class="flex-box-center">
-                                <img src="images/geral-icons/filter-icon.svg">
-                                <h4>Export SPX</h4>
                             </div>
                         </a>
                     </li> 
@@ -135,7 +135,7 @@
 
                 <!-- PAINEL PLANILHAS -->
 
-                <div class="tabs-panel is-active" id="spreadsheets">
+                <div class="tabs-panel" id="spreadsheets">
                     <div class="spreadsheets-layout">
 
                         <!-- MENU DE NAVEGAÇÃO DAS PLANILHAS -->
@@ -262,7 +262,7 @@
                                         <img src="images/geral-icons/file-xlsx-icon.svg">
                                     </button>
 
-                                    <button id="receiptCopySummaryButton" type="button" disabled>
+                                    <button id="receiptCopySummaryButton" type="button" aria-label="Copiar Processamento e Expedição" disabled>
                                         <img src="images/geral-icons/copy-icon.svg" aria-hidden="true">
                                     </button>
 
@@ -721,7 +721,7 @@
                                         <img src="images/geral-icons/file-xlsx-icon.svg">
                                     </button>
 
-                                    <button id="expeditionCopySummaryButton" type="button" disabled>
+                                    <button id="expeditionCopySummaryButton" type="button" aria-label="Copiar Processamento e Expedição" disabled>
                                         <img src="images/geral-icons/copy-icon.svg" aria-hidden="true">
                                     </button>
 
@@ -2343,10 +2343,6 @@
                                 </div>
 
                                 <div class="report-actions">
-                                    <button id="parcelCopySummaryButton" type="button" disabled>
-                                        <img src="images/geral-icons/copy-icon.svg" aria-hidden="true">
-                                    </button>
-
                                     <button id="parcelCopyReportButton" type="button">
                                         <img src="images/geral-icons/image-icon.svg">
                                     </button>
@@ -3908,9 +3904,9 @@
                     </div>
                 </div>
 
-                <!-- PAINEL EXPORT SPX -->
+                <!-- PAINEL Import SPX -->
 
-                <div class="tabs-panel" id="filter">
+                <div class="tabs-panel is-active" id="filter">
                     <div class="flex-box-start">
                         <div class="warning" id="filterNotification" role="status" aria-live="polite" aria-atomic="true" data-notification-type="idle">
                             <div class="flex-box-start">
@@ -3947,7 +3943,7 @@
 
                         <div class="filter-controls">
                             <div class="title">
-                                <h4>Export SPX</h4>
+                                <h4>Import SPX</h4>
                             </div>
 
                             <div class="padding">
@@ -3964,11 +3960,7 @@
                                     <span id="filterLineCount">0 linhas</span>
                                 </div>
 
-                                <textarea id="filterValues" rows="16" placeholder="Cole um código BR por linha." aria-describedby="filterLineCount"></textarea>
-
-                                <div class="filter-submit">
-                                    <button class="button" id="filterApplyButton" type="button" disabled>Filtrar Linhas</button>
-                                </div>
+                                <textarea id="filterValues" placeholder="Cole um código BR por linha." aria-describedby="filterLineCount" style="height: 410px;"></textarea>
                             </div>
                         </div>
 
@@ -3980,7 +3972,7 @@
                             </div>
 
                             <div class="padding filter-preview-content">
-                                <p id="filterPreviewEmpty">A prévia será exibida depois que a filtragem for aplicada.</p>
+                                <p id="filterPreviewEmpty">A prévia aparece quando há uma base importada e pelo menos um BR informado.</p>
 
                                 <div id="filterPreviewResult" hidden>
                                     <p id="filterPreviewSummary"></p>
@@ -4209,7 +4201,7 @@
 
         <script type="module" src="js/data-analysis/index.js"></script>
 
-        <!-- JS - PAINEL EXPORT SPX -->
+        <!-- JS - PAINEL Import SPX -->
 
         <script type="module" src="js/filter/init.js"></script>
 

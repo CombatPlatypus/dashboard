@@ -8,6 +8,7 @@ import {
     getExpeditionState,
     getExpeditionSummary,
     getExpeditionOperatorRanking,
+    replaceExpeditionErrorData,
     replaceExpeditionRoutes,
     resetExpeditionReport,
     restoreExpeditionState,
@@ -169,15 +170,23 @@ test("o CSV usa os totais inicial e final sem descontar incorretos, ausentes ou 
     }
 });
 
-test("volume expedido e taxa de erros usam os totais final e inicial das rotas validadas", () => {
+test("volume expedido usa as rotas validadas e a taxa de erros usa o volume inicial de todas as rotas", () => {
     replaceExpeditionRoutes([
         { code: "AT1", status: "Validated", initialOrders: 100, finalOrders: 70, scannedOrders: 120, missortedOrders: 20, validationOperator: "Ana" },
         { code: "AT2", status: "Validado", initialOrders: 200, finalOrders: 160, scannedOrders: 220, missortedOrders: 30, validationOperator: "Bruno" },
         { code: "AT3", status: "Not Validated", initialOrders: 1000, finalOrders: 900, scannedOrders: 1100, missortedOrders: 40, validationOperator: "Ana" },
     ]);
     assert.equal(getExpeditionSummary().volumeChecked, 230);
-    assert.equal(getExpeditionSummary().totalInitialOrders, 300);
-    assert.equal(getExpeditionErrorAnalysis().errorRate, 50 / 300);
+    assert.equal(getExpeditionSummary().totalInitialOrders, 1300);
+    assert.equal(getExpeditionErrorAnalysis().totalErrors, 50);
+    assert.equal(getExpeditionErrorAnalysis().errorRate, 50 / 1300);
+    assert.equal(getAnalysis().expeditionErrors.errorRate, 50 / 1300);
+    replaceExpeditionErrorData({ sortingErrors: 50 });
+    assert.equal(getExpeditionErrorAnalysis().finalRate, 50 / 1300);
+    updateExpeditionManualQuantity("revertedErrors", 3);
+    assert.equal(getExpeditionErrorAnalysis().finalErrors, 47);
+    assert.equal(getExpeditionErrorAnalysis().finalRate, 47 / 1300);
+    assert.equal(getAnalysis().expeditionErrors.finalRate, 47 / 1300);
     assert.equal(getAnalysis().flow.expedited, 230);
     assert.equal(getAnalysis().expedition.floorVolume, 1200);
     assert.equal(getAnalysis().flow.floor, 7770);
@@ -187,8 +196,11 @@ test("volume expedido e taxa de erros usam os totais final e inicial das rotas v
 
     updateExpeditionOperatorSelection("Ana", false);
     assert.equal(getExpeditionSummary().volumeChecked, 230);
-    assert.equal(getExpeditionSummary().totalInitialOrders, 300);
-    assert.equal(getExpeditionErrorAnalysis().errorRate, 30 / 300);
+    assert.equal(getExpeditionSummary().totalInitialOrders, 1300);
+    assert.equal(getExpeditionErrorAnalysis().errorRate, 30 / 1300);
+    assert.equal(getExpeditionErrorAnalysis().finalRate, 27 / 1300);
+    updateExpeditionManualQuantity("revertedErrors", 30);
+    assert.equal(getExpeditionErrorAnalysis().finalRate, 0);
     assert.equal(getAnalysis().flow.expedited, 230);
 });
 
